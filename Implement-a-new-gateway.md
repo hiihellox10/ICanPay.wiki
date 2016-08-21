@@ -25,7 +25,7 @@
 `IQueryUrl` <br />
 当支付网关是通过创建一个包含订单数据的url来查询订单时通过实现`IPaymentUrl`接口来创建订单的url。查询结果跟订单支付成功时的通知返回方式一致。
 
-`IQueryPayment` <br />
+`IQueryNow` <br />
 通过向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时实现此接口。
 
 ***
@@ -50,8 +50,7 @@ public sealed class DemoGateway : PayGateway
 public enum GatewayType
 {
     // 省略已存在枚举值
-
-    Demo = 6
+    Demo
 }
 ```
 再修改`DemoGateway.GatewayType`属性，让它返回新增的`GatewayType.Demo`值。
@@ -96,19 +95,16 @@ public sealed class DemoGateway : PayGateway
 # 支付网关通知的验证
 `CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`PayGateway.GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
 
-我们还需要让`ICanPay`能够识别支付通知是否是`DemoGateway`发送的。先在`NotifyProcess`类中增加`IsDemoGateway`属性，在`IsDemoGateway`属性中我们通过判断当前支付通知中是否存在`DemoGateway`的支付通知必须包含的参数来判断当前支付通知是否是`DemoGateway`支付网关发送的，相关参数请阅读相关支付网关的文档。
+我们还需要让`ICanPay`能够识别支付通知是否是`DemoGateway`发送的。先在`NotifyProcess`类中增加`IsDemoGateway`方法，在`IsDemoGateway`方法中我们通过判断当前支付通知中是否存在`DemoGateway`的支付通知必须包含的参数来判断当前支付通知是否是`DemoGateway`支付网关发送的，相关参数请阅读相关支付网关的文档。
 
 ```c#
 internal static class NotifyProcess
 {
     static string[] demoGatewayVerifyParmaNames= { "c_mid", "c_order", "c_orderamount", "c_ymd", "c_succmark" };
 
-    private static bool IsDemoGateway
+    private static bool IsDemoGateway(List<GatewayParameter> gatewayParameterData)
     {
-        get
-        {
-            return Utility.ExistParameter(demoGatewayVerifyParmaNames, gatewayParameterData);
-        }
+        return ExistParameter(demoGatewayVerifyParmaNames, gatewayParameterData);
     }
 }
 ```
@@ -121,8 +117,7 @@ internal static class NotifyProcess
     public static PayGateway GetGateway()
     {
         // 省略已存在代码
-
-        if (IsDemoGateway)
+        if (IsDemoGateway(gatewayParameterData))
         {
             return new DemoGateway(gatewayParameterData);
         }
@@ -143,7 +138,7 @@ internal static class NotifyProcess
 
 ***
 
-# 实现创建查询接口 
-阅读你需要支持的支付网关的文档，它们是否提供查询接口。当它们是通过from表单提交订单时你需要继承`IQueryForm`接口，当它们是通过url表单提交订单时你需要继承`IQueryUrl`接口。
+# 实现创建查询接口
+阅读你需要支持的支付网关的文档，它们是否提供查询接口。如果是需要向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时你需要继承`IQueryNow`接口。
 
-如果是需要向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时你需要继承`IQueryPayment`接口。
+当它们是通过from表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryForm`接口，当它们是通过url表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryUrl`接口。
