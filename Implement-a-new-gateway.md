@@ -2,7 +2,6 @@
 
 * [主要基类、接口介绍](#主要基类、接口介绍)
 * [让ICanPay支持新的支付网关](#让ICanPay支持新的支付网关)
-* [PayGateway基类介绍](#PayGateway基类介绍)
 * [支付网关通知的验证](#支付网关通知的验证)
 * [实现创建订单接口](#实现创建订单接口)
 * [实现创建查询接口](#实现创建查询接口)
@@ -31,17 +30,23 @@
 ***
 # 让ICanPay支持新的支付网关
 
-下面演示如何增加新的支付网关，我们新建一个名为`DemoGateway`的新支付网关。
+下面演示如何增加新的支付网关，我们新建一个名为`DemoGateway`的新支付网关它继承自`PayGateway`基类。
 
 需要完成的任务分别有实现创建支付订单功能、创建查询订单功能、处理支付网关返回的支付结果。
 
-***
-
-# PayGateway基类介绍 
-首先我们需要让`DemoGateway`能够处理支付网关返回的支付结果部分。新建的`DemoGateway`它需要继承自`PayGateway`基类。
-
 ```c#
 public sealed class DemoGateway : PayGateway
+{
+}
+```
+DemoGateway同时需要如下2个公共的构造函数，它们将用于创建生成支付订单与处理网关的支付通知。
+```c#
+public DemoGateway()
+{
+}
+
+public DemoGateway(List<GatewayParameter> gatewayParameterData)
+    : base(gatewayParameterData)
 {
 }
 ```
@@ -90,6 +95,14 @@ public sealed class DemoGateway : PayGateway
 
 `WriteSucceedFlag`方法在收到支付网关通知时输出表示接收到支付通知的字符串，请参考相关支付网关的文档，支付网关没有要求时可省略。
 
+为了能让新增加的`DemoGateway`支付网关可以创建订单还需要修改`PaymentSetting`类的`CreateGateway`方法，增加下面的代码
+```c#
+case GatewayType.Demo:
+{
+     return new DemoGateway();
+}
+```
+这样就能返回Demo支付网关的创建订单的实现。
 ***
 
 # 支付网关通知的验证
