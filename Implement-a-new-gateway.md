@@ -2,7 +2,7 @@
 
 * [主要基类、接口介绍](#主要基类、接口介绍)
 * [让ICanPay支持新的支付网关](#让ICanPay支持新的支付网关)
-* [支付网关通知的验证](#支付网关通知的验证)
+* [让新的支付网关能被识别](#让新的支付网关能被识别)
 * [实现创建订单接口](#实现创建订单接口)
 * [实现创建查询接口](#实现创建查询接口)
 
@@ -32,24 +32,12 @@
 
 下面演示如何增加新的支付网关，我们新建一个名为`DemoGateway`的新支付网关它继承自`PayGateway`基类。
 
-需要完成的任务分别有实现创建支付订单功能、创建查询订单功能、处理支付网关返回的支付结果。
-
 ```c#
 public sealed class DemoGateway : PayGateway
 {
 }
 ```
-DemoGateway同时需要如下2个公共的构造函数，它们将用于创建生成支付订单与处理网关的支付通知。
-```c#
-public DemoGateway()
-{
-}
 
-public DemoGateway(List<GatewayParameter> gatewayParameterData)
-    : base(gatewayParameterData)
-{
-}
-```
 接着我们需要修改`ICanPay.GatewayType`枚举，在`ICanPay.GatewayType`枚举中增加`Demo`值来表示当前网关为`DemoGateway`。
 ```c#
 public enum GatewayType
@@ -95,20 +83,32 @@ public sealed class DemoGateway : PayGateway
 
 `WriteSucceedFlag`方法在收到支付网关通知时输出表示接收到支付通知的字符串，请参考相关支付网关的文档，支付网关没有要求时可省略。
 
-为了能让新增加的`DemoGateway`支付网关可以创建订单还需要修改`PaymentSetting`类的`CreateGateway`方法，增加下面的代码
+`CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
+
+***
+
+# 让新的支付网关能被识别
+DemoGateway同时需要如下2个公共的构造函数，它们将用于创建生成支付订单与处理网关的支付通知。
+```c#
+public DemoGateway()
+{
+}
+
+public DemoGateway(List<GatewayParameter> gatewayParameterData)
+    : base(gatewayParameterData)
+{
+}
+```
+为了能让新增加的`DemoGateway`支付网关可以创建订单跟处理网关的支付通知还需要修改`PaymentSetting`类的`CreateGateway`方法，增加下面的代码
 ```c#
 case GatewayType.Demo:
 {
      return new DemoGateway();
 }
 ```
-这样就能返回Demo支付网关的创建订单的实现。
-***
+这样就能正确返回Demo支付网关的创建订单的实现了。
 
-# 支付网关通知的验证
-`CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`PayGateway.GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
-
-我们还需要让`ICanPay`能够识别支付通知是否是`DemoGateway`发送的。先在`NotifyProcess`类中增加`IsDemoGateway`方法，在`IsDemoGateway`方法中我们通过判断当前支付通知中是否存在`DemoGateway`的支付通知必须包含的参数来判断当前支付通知是否是`DemoGateway`支付网关发送的，相关参数请阅读相关支付网关的文档。
+我们还需要让`ICanPay`能够识别支付通知是否是`DemoGateway`发送的。先在`NotifyProcess`类中增加`IsDemoGateway`方法，在`IsDemoGateway`方法中我们通过判断当前支付通知中是否存在`DemoGateway`的支付通知中必须包含的参数来判断当前支付通知是否是`DemoGateway`支付网关发送的，相关参数请阅读相关支付网关的文档。
 
 ```c#
 internal static class NotifyProcess
@@ -122,7 +122,7 @@ internal static class NotifyProcess
 }
 ```
 
-接着修改`NotifyProcess.GetGateway`方法，让它在当前支付通知是由`DemoGateway`发送时返回`DemoGateway`的实例。
+接着修改`NotifyProcess`类的`GetGateway`方法，让它在当前支付通知是由`DemoGateway`发送时返回`DemoGateway`的实例。
 
 ```c#
 internal static class NotifyProcess
