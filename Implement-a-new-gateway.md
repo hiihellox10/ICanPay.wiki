@@ -9,8 +9,8 @@
 ***
 #主要基类、接口介绍
 
-`PayGateway` <br />
-所有的支付网关的基类，新增加支持的支付网关必须继承自`PayGateway`。
+`GatewayBase` <br />
+所有的支付网关的基类，新增加支持的支付网关必须继承自`GatewayBase`。
 
 `IPaymentForm` <br />
 当支付网关是通过创建一个包含订单数据的form表单来提交订单时通过实现`IPaymentForm`接口来创建支付订单的html页面代码。
@@ -18,22 +18,25 @@
 `IPaymentUrl` <br />
 当支付网关是通过创建一个包含订单数据的url来提交订单时通过实现`IPaymentUrl`接口来创建订单的url。
 
+`IPaymentQRCode`<br />
+当支付网关是使用二维码支付时通过实现`IPaymentQRCode`接口来创建订单并获得支付二维码。
+
+`IQueryNow` <br />
+通过向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时实现此接口。
+
 `IQueryForm` <br />
 当支付网关是通过创建一个包含订单数据的form表单来查询订单时通过实现`IQueryForm`接口来创建查询订单的html页面代码。查询结果跟订单支付成功时的通知返回方式一致。
 
 `IQueryUrl` <br />
 当支付网关是通过创建一个包含订单数据的url来查询订单时通过实现`IPaymentUrl`接口来创建订单的url。查询结果跟订单支付成功时的通知返回方式一致。
 
-`IQueryNow` <br />
-通过向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时实现此接口。
-
 ***
 # 让ICanPay支持新的支付网关
 
-下面演示如何增加新的支付网关，我们新建一个名为`DemoGateway`的新支付网关它继承自`PayGateway`基类。
+下面演示如何增加新的支付网关，我们新建一个名为`DemoGateway`的新支付网关它继承自`GatewayBase`基类。
 
 ```c#
-public sealed class DemoGateway : PayGateway
+public sealed class DemoGateway : GatewayBase
 {
 }
 ```
@@ -48,7 +51,7 @@ public enum GatewayType
 ```
 再修改`DemoGateway.GatewayType`属性，让它返回新增的`GatewayType.Demo`值。
 ```c#
-public sealed class DemoGateway : PayGateway
+public sealed class DemoGateway : GatewayBase
 {
     public override GatewayType GatewayType
     {
@@ -63,7 +66,7 @@ public sealed class DemoGateway : PayGateway
 
 支付通知是否由网关服务器发送，我们可以通过`HttpContext.Current.Request`的`RequestType`、`UserAgent`2个属性来判断，因为支付网关的服务器通知的这2个属性都是固定值，而用户通过浏览器返回支付通知页面时的这2个属性会明显不同。这2个属性你可以先运行几次你需要新增的支付网关提供的`Demo`，完成支付并获得相关值。
 ```c#
-public sealed class DemoGateway : PayGateway
+public sealed class DemoGateway : GatewayBase
 {
     public override PaymentNotifyMethod PaymentNotifyMethod
     {
@@ -99,11 +102,26 @@ public DemoGateway(List<GatewayParameter> gatewayParameterData)
 {
 }
 ```
-为了能让新增加的`DemoGateway`支付网关可以创建订单跟处理网关的支付通知还需要修改`PaymentSetting`类的`CreateGateway`方法，增加下面的代码
+为了能让新增加的`DemoGateway`支付网关可以创建订单需要修改`PaymentSetting`类的`CreateGateway`方法，当需要创建的支付网关为Demo时返回`DemoGateway`类的实例。
 ```c#
-case GatewayType.Demo:
+public class PaymentSetting
 {
-     return new DemoGateway();
+    private GatewayBase CreateGateway(GatewayType gatewayType)
+    {
+        switch (gatewayType)
+        {
+            // 省略已存在代码
+            case GatewayType.Demo:
+            {
+                return new DemoGateway();
+            }
+
+            default:
+            {
+                return new NullGateway();
+            }
+        }
+    }
 }
 ```
 这样就能正确返回Demo支付网关的创建订单的实现了。
@@ -127,7 +145,7 @@ internal static class NotifyProcess
 ```c#
 internal static class NotifyProcess
 {
-    public static PayGateway GetGateway()
+    public static GatewayBase GetGateway()
     {
         // 省略已存在代码
         if (IsDemoGateway(gatewayParameterData))
@@ -147,11 +165,11 @@ internal static class NotifyProcess
 # 实现创建订单接口 
 阅读你需要支持的支付网关的文档，当它们是通过from表单提交订单时你需要继承`IPaymentForm`接口，当它们是通过url表单提交订单时你需要继承`IPaymentUrl`接口。
 
-`PayGateway`基类中提供了一些helper方法帮助你更方便的创建支付订单，详情请阅读已实现的支付网关的代码。
+`GatewayBase`基类中提供了一些帮助方法可以让你更方便的创建支付订单，详情请阅读已实现的支付网关的代码。
 
 ***
 
 # 实现创建查询接口
 阅读你需要支持的支付网关的文档，它们是否提供查询接口。如果是需要向支付网关查询url发送需要查询的订单数据，支付网关在查询url页面输出查询结果时你需要继承`IQueryNow`接口。
 
-当它们是通过from表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryForm`接口，当它们是通过url表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryUrl`接口。
+当它们是通过from表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryForm`接口，当它们是通过url表单提交订单并且是通过与支付通知结果一样的方法返回查询时你需要继承`IQueryUrl`接口。目前没有实现支持`IQueryForm`接口跟`IQueryUrl`接口这种查询方式的支付网关，之前使用这种查询方式的网银在线已经删除掉了。
