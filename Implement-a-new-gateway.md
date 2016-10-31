@@ -84,9 +84,17 @@ public sealed class DemoGateway : GatewayBase
 }
 ```
 
-`WriteSucceedFlag`方法在收到支付网关通知时输出表示接收到支付通知的字符串，请参考相关支付网关的文档，支付网关没有要求时可省略。
+`WriteSucceedFlag`方法在收到支付网关通知并验证无误时输出表示接收到支付通知的字符串，请参考相关支付网关的文档，如果支付网关没有要求则保持方法为空即可。
+```c#
+public sealed class DemoGateway : GatewayBase
+{
+    public override void WriteSucceedFlag()
+    {
+    }
+}
+```
 
-`CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
+`CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`帮助方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
 
 ***
 
