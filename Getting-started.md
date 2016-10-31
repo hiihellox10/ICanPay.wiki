@@ -152,7 +152,7 @@ private void notify_UnknownGateway(object sender, UnknownGatewayEventArgs e)
 **访问支付通知的原始数据**
 
 当你希望访问支付成功、失败、无法识别支付网关的事件数据中未提供的其他支付通知数据时，你可以通过`e.GatewayParameterData`属性来获得，`e.GatewayParameterData`属性保存了支付网关返回的所有数据。使用`e.GetGatewayParameterValue`帮助方法可以更方便的访问支付网关返回的数据，例如在支付宝的支付通知中使用`e.GetGatewayParameterValue("buyer_email")`方法可以获得买家的支付宝帐号，在微信的支付通知中使用
-`e.GetGatewayParameterValue("is_subscribe")`方法可以用户是否关注公众账号。
+`e.GetGatewayParameterValue("is_subscribe")`方法可以知道用户是否关注公众账号。
 ***
 
 ##查询订单
