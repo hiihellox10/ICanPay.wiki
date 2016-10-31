@@ -29,23 +29,9 @@
 ```
 这样的目的是因为实现了`IPaymentForm`接口的支付网关在创建订单时会生成并输出完整的Form表单，如果当前页面包含其他内容可能会造成无法提交订单。
 
-下面的代码将演示如何使用易宝、支付宝来创建订单。
+下面的代码将演示如何使用支付宝、易宝来创建订单。
 
 ```c#
-private void CreateYeepayOrder()
-{
-    PaymentSetting paymentSetting = new PaymentSetting(GatewayType.Yeepay);
-    paymentSetting.Merchant.UserName = "000000000000000";
-    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
-    paymentSetting.Merchant.NotifyUrl = new Uri("http://yourwebsite.com/Notify.aspx");
-    paymentSetting.Order.Amount = 0.01;
-    paymentSetting.Order.Id = "24";
-    paymentSetting.Order.Subject = "测试易宝";
-
-    paymentSetting.Payment();
-}
-
-
 private void CreateAlipayOrder()
 {
     PaymentSetting paymentSetting = new PaymentSetting(GatewayType.Alipay);
@@ -59,9 +45,24 @@ private void CreateAlipayOrder()
 
     paymentSetting.Payment();
 }
+
+
+
+private void CreateYeepayOrder()
+{
+    PaymentSetting paymentSetting = new PaymentSetting(GatewayType.Yeepay);
+    paymentSetting.Merchant.UserName = "000000000000000";
+    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
+    paymentSetting.Merchant.NotifyUrl = new Uri("http://yourwebsite.com/Notify.aspx");
+    paymentSetting.Order.Amount = 0.01;
+    paymentSetting.Order.Id = "24";
+    paymentSetting.Order.Subject = "测试易宝";
+
+    paymentSetting.Payment();
+}
 ```
 
-在上面的代码我们使用了易宝、支付宝的支付网关来创建订单，在创建订单时需要设置商户、订单、接收网关支付通知的Url这些必须的数据。在使用支付宝时，需要注意这里需要再设置卖家支付宝账号的邮箱，在支付或查询时一些额外数据通过使用`SetGatewayParameterValue`方法来添加。
+在上面的代码我们使用了支付宝、易宝的支付网关来创建订单，在创建订单时需要设置商户、订单、接收网关支付通知的Url这些必须填写的数据。在使用支付宝时，需要注意这里需要再设置卖家支付宝账号的邮箱，这些额外数据使用`SetGatewayParameterValue`方法来设置。
 
 在完成必须的设置后，使用`Payment`方法将会在当前页面输出提交订单的Form或者Url，然后会将用户定向到相应的支付网站。
 
@@ -83,7 +84,7 @@ private void CreateWeChatPaymentOrder()
     paymentSetting.Payment();
 }
 ```
-在使用微信支付时，需要注意这里还需要再设置appid，通过`SetGatewayParameterValue`方法来添加。
+在使用微信支付时，需要注意这里还需要再设置额外的appid参数，通过`SetGatewayParameterValue`方法来添加。
 ***
 
 ##接收支付网关的支付通知
@@ -144,10 +145,14 @@ private void notify_UnknownGateway(object sender, UnknownGatewayEventArgs e)
 }
 ```
 
-首先创建支付网关的商户数据，然后将他们添加到集合。在创建`PaymentNotify`对象时将商户数据的集合传入构造函数中。接着`PaymentNotify`在支付成功、失败、无法识别支付网关时事件上注册回调方法，最后使用`Received`方法来接收支付网关返回的支付通知，它将完成支付通知的处理并引发相应的事件。
+首先创建支付网关的商户数据，然后将他们添加到集合。在创建`PaymentNotify`对象时将商户数据的集合传入构造函数中。接着`PaymentNotify`在支付成功、失败、无法识别支付网关的事件上注册回调方法，最后使用`Received`方法来接收支付网关返回的支付通知，它将完成支付通知的处理并引发相应的事件。
 
 在事件的回调方法中你可以通过`e.PaymentNotifyMethod`属性来获得支付通知是用户通过浏览器自动返回还是由网关服务器发送。如果是用户通过浏览器自动返回这时你可以在页面提示充值以便让用户获得更好的体验。
 
+**访问支付通知的原始数据**
+
+当你希望访问支付成功、失败、无法识别支付网关的事件数据中未提供的其他支付通知数据时，你可以通过`e.GatewayParameterData`属性来获得，`e.GatewayParameterData`属性保存了支付网关返回的所有数据。使用`e.GetGatewayParameterValue`帮助方法可以更方便的访问支付网关返回的数据，例如在支付宝的支付通知中使用`e.GetGatewayParameterValue("buyer_email")`方法可以获得买家的支付宝帐号，在微信的支付通知中使用
+`e.GetGatewayParameterValue("is_subscribe")`方法可以用户是否关注公众账号。
 ***
 
 ##查询订单
