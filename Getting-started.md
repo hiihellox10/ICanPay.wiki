@@ -70,9 +70,9 @@ private void CreateYeepayOrder()
 
 接下来是创建支付二维码，下面的代码是创建微信支付的支付二维码。代码跟创建传统的生成Form表单或者Url订单的代码一致，唯一的区别是`Payment`方法会在当前页面输出支付二维码的图片，而不再是Form表单或者Url。
 ```c#
-private void CreateWeChatPaymentOrder()
+private void CreateWeChatPayOrder()
 {
-    PaymentSetting paymentSetting = new PaymentSetting(GatewayType.WeChatPayment);
+    PaymentSetting paymentSetting = new PaymentSetting(GatewayType.WeChatPay);
     paymentSetting.SetGatewayParameterValue("appid", "wx000000000000000");
     paymentSetting.Merchant.UserName = "000000000000000";
     paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
@@ -181,9 +181,9 @@ private void QueryYeepayOrder()
     }
 }
 
-private void QueryWeChatPaymentOrder()
+private void QueryWeChatPayOrder()
 {
-    PaymentSetting querySetting = new PaymentSetting(GatewayType.WeChatPayment);
+    PaymentSetting querySetting = new PaymentSetting(GatewayType.WeChatPay);
     querySetting.SetGatewayParameterValue("appid", "wx000000000000000");
     querySetting.Merchant.UserName = "000000000000000";
     querySetting.Merchant.Key = "0000000000000000000000000000000000000000";
