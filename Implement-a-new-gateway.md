@@ -94,7 +94,7 @@ public sealed class DemoGateway : GatewayBase
 }
 ```
 
-`CheckNotifyData`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`帮助方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
+`ValidateNotify`方法用于验证当前支付网关返回的支付结果。支付网关返回的支付通知数据(查询字符串、from表单)都保存在`GatewayParameterData`属性中，你可以使用`GetGatewayParameterValue`帮助方法来获得相应参数的值。支付结果的验证请参考相关支付网关的文档。
 
 ***
 
