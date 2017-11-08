@@ -115,10 +115,9 @@ protected void Page_Load(object sender, EventArgs e)
     merchantList.Add(yeepayMerchant);
 
     PaymentNotify notify = new PaymentNotify(merchantList);
-    notify.PaymentSucceed += new PaymentSucceedEventHandler(notify_PaymentSucceed);
-    notify.PaymentFailed += new PaymentFailedEventHandler(notify_PaymentFailed);
-    notify.UnknownGateway += new UnknownGatewayEventHandler(notify_UnknownGateway);
-
+    notify.PaymentSucceed += notify_PaymentSucceed;
+    notify.PaymentFailed += notify_PaymentFailed;
+    notify.UnknownGateway += notify_UnknownGateway;
     notify.Received();
 }
 
