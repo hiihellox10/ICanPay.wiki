@@ -35,9 +35,9 @@
 private void CreateAlipayOrder()
 {
     PaymentSetting paymentSetting = new PaymentSetting(GatewayType.Alipay);
-    paymentSetting.SetGatewayParameterValue("seller_email", "youremail@email.com");
-    paymentSetting.Merchant.UserName = "000000000000000";
-    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
+    paymentSetting.SetGatewayParameterValue("seller_email", "youremail@email.com"); // 支付宝的注册邮箱
+    paymentSetting.Merchant.UserName = "000000000000000"; // 合作伙伴身份（PID）
+    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000"; // MD5密钥
     paymentSetting.Merchant.NotifyUrl = new Uri("http://yourwebsite.com/Notify.aspx");
     paymentSetting.Order.Amount = 0.01;
     paymentSetting.Order.Id = "35";
@@ -51,8 +51,8 @@ private void CreateAlipayOrder()
 private void CreateYeepayOrder()
 {
     PaymentSetting paymentSetting = new PaymentSetting(GatewayType.Yeepay);
-    paymentSetting.Merchant.UserName = "000000000000000";
-    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
+    paymentSetting.Merchant.UserName = "000000000000000"; // 商户编号
+    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000"; // 商户密钥
     paymentSetting.Merchant.NotifyUrl = new Uri("http://yourwebsite.com/Notify.aspx");
     paymentSetting.Order.Amount = 0.01;
     paymentSetting.Order.Id = "24";
@@ -73,9 +73,9 @@ private void CreateYeepayOrder()
 private void CreateWeChatPayOrder()
 {
     PaymentSetting paymentSetting = new PaymentSetting(GatewayType.WeChatPay);
-    paymentSetting.SetGatewayParameterValue("appid", "wx000000000000000");
-    paymentSetting.Merchant.UserName = "000000000000000";
-    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000";
+    paymentSetting.SetGatewayParameterValue("appid", "wx000000000000000"); // 公众号APPID
+    paymentSetting.Merchant.UserName = "000000000000000"; // 微信支付商户号
+    paymentSetting.Merchant.Key = "000000000000000000000000000000000000000000"; // API密钥
     paymentSetting.Merchant.NotifyUrl = new Uri("http://yourwebsite.com/Notify.aspx");
     paymentSetting.Order.Amount = 0.01;
     paymentSetting.Order.Id = "31";
@@ -102,13 +102,13 @@ protected void Page_Load(object sender, EventArgs e)
 {
     Merchant alipayMerchant = new Merchant();
     alipayMerchant.GatewayType = GatewayType.Alipay;
-    alipayMerchant.UserName = "0000000000";
-    alipayMerchant.Key = "00000000000000000000000000";
+    alipayMerchant.UserName = "0000000000"; // 合作伙伴身份（PID）
+    alipayMerchant.Key = "00000000000000000000000000"; // MD5密钥
 
     Merchant yeepayMerchant = new Merchant();
     yeepayMerchant.GatewayType = GatewayType.Yeepay;
-    yeepayMerchant.UserName = "1000000000000";
-    yeepayMerchant.Key = "00000000000000000000000000000000000000000000";
+    yeepayMerchant.UserName = "1000000000000"; // 商户编号
+    yeepayMerchant.Key = "00000000000000000000000000000000000000000000";  // 商户密钥
 
     List<Merchant> merchantList = new List<Merchant>();
     merchantList.Add(alipayMerchant);
@@ -125,9 +125,10 @@ protected void Page_Load(object sender, EventArgs e)
 private void notify_PaymentSucceed(object sender, PaymentSucceedEventArgs e)
 {
     // 支付成功时的处理代码
+
     if (e.PaymentNotifyMethod == PaymentNotifyMethod.AutoReturn)
     {
-        // 用户通过浏览器自动返回时充值成功提示
+        // 当是用户的浏览器自动返回时显示支付成功页面
     }
 }
 
@@ -167,8 +168,8 @@ private void notify_UnknownGateway(object sender, UnknownGatewayEventArgs e)
 private void QueryYeepayOrder()
 {
     PaymentSetting querySetting= new PaymentSetting(GatewayType.Yeepay);
-    querySetting.Merchant.UserName = "000000000000000";
-    querySetting.Merchant.Key = "0000000000000000000000000000000000000000";
+    querySetting.Merchant.UserName = "000000000000000"; // 商户编号
+    querySetting.Merchant.Key = "0000000000000000000000000000000000000000"; // 商户密钥
 
     // 查询时需要设置订单的Id与金额，在查询结果中将会核对订单的Id与金额，如果不相符会返回查询失败。
     querySetting.Order.Id = "1564515";
@@ -183,9 +184,9 @@ private void QueryYeepayOrder()
 private void QueryWeChatPayOrder()
 {
     PaymentSetting querySetting = new PaymentSetting(GatewayType.WeChatPay);
-    querySetting.SetGatewayParameterValue("appid", "wx000000000000000");
-    querySetting.Merchant.UserName = "000000000000000";
-    querySetting.Merchant.Key = "0000000000000000000000000000000000000000";
+    querySetting.SetGatewayParameterValue("appid", "wx000000000000000"); // 公众号APPID
+    querySetting.Merchant.UserName = "000000000000000"; // 微信支付商户号
+    querySetting.Merchant.Key = "0000000000000000000000000000000000000000"; // API密钥
 
     // 查询时需要设置订单的Id与金额，在查询结果中将会核对订单的Id与金额，如果不相符会返回查询失败。
     querySetting.Order.Id = "20";
